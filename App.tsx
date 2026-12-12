@@ -1,20 +1,37 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Car } from './src/shared/types';
+import BookingScreen from './src/features/booking/BookingScreen';
+import InspectionScreen from './src/features/inspection/InspectionScreen';
+import ReceiptScreen from './src/features/billing/ReceiptScreen';
+
+type ScreenName = 'booking' | 'inspection' | 'receipt';
 
 export default function App() {
+  const [screen, setScreen] = useState<ScreenName>('booking');
+  const [car, setCar] = useState<Car | null>(null);
+
+  if (screen === 'inspection' && car) {
+    return <InspectionScreen car={car} onDone={() => setScreen('receipt')} />;
+  }
+
+  if (screen === 'receipt' && car) {
+    return (
+      <ReceiptScreen
+        car={car}
+        onFinish={() => {
+          setCar(null);
+          setScreen('booking');
+        }}
+      />
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <BookingScreen
+      onUnlock={(selectedCar) => {
+        setCar(selectedCar);
+        setScreen('inspection');
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
